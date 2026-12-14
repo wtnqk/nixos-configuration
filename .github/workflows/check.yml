@@ -1,0 +1,30 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Called by update.yml: pull requests opened with GITHUB_TOKEN do not
+  # trigger pull_request workflows, so the update run checks its own branch.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  flake-check:
+    # Formatting, lint, secret and home-path scans, and a build of the fixture
+    # host from the exported modules. A build does not show that activation
+    # works on a machine.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - run: nix flake check --print-build-logs --keep-going
