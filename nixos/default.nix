@@ -4,7 +4,7 @@
 {
   imports = [
     inputs.sops-nix.nixosModules.sops
-    (import ./config/nix.nix { inherit inputs; })
+    ./config/nix.nix
     ./config/ssh.nix
     ./config/users.nix
     ./config/secrets.nix

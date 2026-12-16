@@ -1,6 +1,9 @@
-# Takes this flake's inputs directly rather than as a module argument, so a
-# host whose own specialArgs define `inputs` cannot replace them.
-{ inputs }:
+# Holds nothing NixOS-specific, so the hosts of every system import it.
+#
+# It takes `pkgs` as a module argument rather than this flake's inputs
+# directly, so a host evaluated with another nixpkgs, such as the Darwin check
+# below, still resolves nixpkgs to the revision it builds with.
+{ pkgs, ... }:
 {
   nix = {
     settings.experimental-features = [
@@ -8,10 +11,8 @@
       "flakes"
     ];
 
-    # Resolve `nixpkgs` in the registry and in <nixpkgs> to the locked input,
-    # so ad hoc commands use the same revision as the system. This holds for
-    # hosts built with this flake's nixpkgs, as docs/operations.md requires.
-    registry.nixpkgs.flake = inputs.nixpkgs;
-    nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
+    # Resolve <nixpkgs> to the revision the system is built with, so ad hoc
+    # commands use the same revision as the system.
+    nixPath = [ "nixpkgs=${pkgs.path}" ];
   };
 }

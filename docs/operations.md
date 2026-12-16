@@ -4,16 +4,26 @@
 
 | Check | Command | Establishes | Does not establish |
 |---|---|---|---|
-| Format and lint | `nix fmt`, `checks.treefmt` | nixfmt formatting; no deadnix or statix findings; actionlint passes on workflows | Correct behavior |
-| Home paths | `checks.home-paths` | No literal `/home/<name>` or `/Users/<name>` in tracked files | Absence of organization names or other identifying text |
-| Home path checker test | `checks.home-paths-script` | The checker rejects named home paths, accepts interpolated ones, and fails on an unreadable root | — |
+| Format and lint | `nix fmt`, `checks.treefmt` | nixfmt formatting; no deadnix or statix findings; actionlint passes on workflows (Linux only) | Correct behavior |
+| Home paths | `checks.home-paths` | No literal `/home/<name>` in tracked files; `/Users/<name>` is allowed for the macOS hosts | Absence of organization names or other identifying text |
+| Home path checker test | `checks.home-paths-script` | The checker rejects named `/home` paths, accepts interpolated ones and `/Users` paths, and fails on an unreadable root | — |
 | Secret scan | `checks.gitleaks` | No match for gitleaks' default rules | Absence of secrets those rules do not recognize |
 | Fixture host | `checks.fixture-host` | Every exported NixOS module evaluates and the fixture host's system closure builds | That a real host evaluates or builds; that activation succeeds on a machine |
-| Activation | `sudo nixos-rebuild switch --flake <flake>#<host>` on the machine | The configuration activates | — |
+| Fixture Darwin host | `checks.fixture-darwin-host` | `darwinModules.default` evaluates as one Darwin system, with placeholder values, on the runner's system | That a registered macOS host evaluates; that the system builds; that activation succeeds |
+| macOS host build | `nix flake check` on the Mac, `darwin-rebuild build --flake .#<host>` | `darwinConfigurations.<host>` evaluates and builds | That activation succeeds |
+| NixOS activation | `sudo nixos-rebuild switch --flake <flake>#<host>` on the machine | The configuration activates | — |
+| macOS activation | `sudo darwin-rebuild switch --flake .#<host>` on the Mac | The configuration activates | — |
 
-The fixture host (`tests/fixture-host.nix`) combines every exported module
-with placeholder identity values. A host defined in another flake is checked
-only by that flake.
+The fixture host (`tests/fixture-host.nix`) combines every exported NixOS
+module with placeholder identity values. The fixture Darwin host
+(`tests/darwin-host.nix`) does the same for the macOS modules. A host defined
+in another flake is checked only by that flake.
+
+`checks.fixture-darwin-host` evaluates with nix-darwin's own nixpkgs, which is
+not this repository's, so the check does not depend on the release a Darwin
+host builds with. The check only evaluates the Darwin system: a Linux runner
+cannot build it, and a Mac's `nix flake check` covers building
+`darwinConfigurations` itself.
 
 `nix flake check` reads the Git tree, so a new file is invisible to it until
 Git sees the file. In this colocated jj repository, commit the change
@@ -37,13 +47,27 @@ There is no binary cache for this repository; CI fetches from
 
 ## Updating dependencies
 
-All inputs other than `nixpkgs` follow `nixpkgs`, so `flake.lock` holds one
-nixpkgs revision. Keep it that way when adding an input, and record the reason
-next to any input that cannot follow.
+All Linux inputs other than `nixpkgs` follow `nixpkgs`, so `flake.lock` holds
+one nixpkgs revision for the NixOS hosts. Keep it that way when adding an
+input, and record the reason next to any input that cannot follow.
+
+`nix-darwin` is the exception. A release-branch nix-darwin asserts that its
+release matches the nixpkgs release, and this repository pins
+`nix-darwin-26.11` and `home-manager` `release-26.11` while `nixpkgs` is
+`nixpkgs-unstable` 27.05, so the macOS hosts build with nix-darwin's own
+nixpkgs 26.11. `nix-darwin` master accepts 27.05 and later but rejects 27.05
+until that release is cut, and Home Manager warns when its release differs from
+nixpkgs. When 27.05 is released, move `nixpkgs`, `nix-darwin` and
+`home-manager` to their 27.05 releases together; `nix-darwin` then keeps its
+own nixpkgs.
 
 To update by hand, run `nix flake update` and `nix flake check`. Flakes that
 define hosts from these modules pick up the change when they update their
 lock of this repository.
+
+On a Mac, `nix flake check` also builds `darwinConfigurations`, so run it
+there after changing a macOS module; the Linux checks in the same run fail on
+a Mac with a platform mismatch.
 
 ## Adding a personal machine
 
@@ -123,14 +147,84 @@ public keys.
    `nix flake check`. On an installed machine with a clone of this
    repository, switch with `sudo nixos-rebuild switch --flake .#<host>`.
 
-A macOS or Android machine also needs its framework as an input (nix-darwin,
-nix-on-droid), its system (`aarch64-darwin`, `aarch64-linux`) in `systems`,
-and its own output (`darwinConfigurations.<host>`,
-`nixOnDroidConfigurations.<host>`). The checks in `tests/default.nix` are then
-defined for every system, but `checks.fixture-host` builds an
-`x86_64-linux` system; define it for `x86_64-linux` only. `nix flake check`
-does not build `darwinConfigurations`, so add a check that evaluates the
-host's `system.drvPath`.
+An Android machine also needs its framework as an input (nix-on-droid), its
+system (`aarch64-linux`) in `systems`, and its own output
+(`nixOnDroidConfigurations.<host>`). A macOS machine is defined as described
+under [macOS hosts](#macos-hosts).
+
+## macOS hosts
+
+The macOS hosts use nix-darwin and are separate from the NixOS modules. A host
+imports `darwinModules.default` (`darwin/`) and sets what nix-darwin and Home
+Manager need. `hosts/M4-Pro/` is the only one so far:
+
+```nix
+{ inputs }:
+let
+  identity = import ./identity.nix;
+in
+inputs.nix-darwin.lib.darwinSystem {
+  modules = [
+    inputs.self.darwinModules.default
+    inputs.home-manager.darwinModules.home-manager
+    {
+      _module.args = { inherit identity; };
+      nixpkgs.hostPlatform = "aarch64-darwin";
+      home-manager = {
+        extraSpecialArgs = { inherit identity; };
+        users.${identity.username} = import ./home.nix;
+      };
+      # The nix-darwin release of the first installation; do not bump.
+      system.stateVersion = 7;
+    }
+  ];
+}
+```
+
+`home.nix` is a Home Manager module that sets at least `home.stateVersion` and
+`home.username`; it takes the home directory from the system user, as above.
+
+`identity.nix` holds `username`, `homeDirectory` and `sshAuthorizedKeys`: it
+is published with the rest of the host. `homeDirectory` is a literal `/Users/<name>`:
+nix-darwin leaves `users.users.<name>.home` null for a user it did not create,
+Home Manager takes its `home.homeDirectory` from that option, and activation
+checks that `$HOME` is the same directory. The home-path check rejects only
+literal `/home/<name>` paths, so a macOS host may write it.
+
+1. Install Nix on the Mac with the standard multi-user installer. nix-darwin
+   does not support a single-user installation or Determinate Nix without
+   `nix.enable = false`.
+2. Activate:
+
+   ```sh
+   sudo darwin-rebuild switch --flake .#M4-Pro
+   ```
+
+   A Mac without `darwin-rebuild` yet builds it from nix-darwin:
+   `nix run nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake
+   .#M4-Pro`.
+3. To check a change without activating it, run `darwin-rebuild build` with
+   the same arguments. The flake reads the Git tree, so `git add` a new file
+   first.
+
+`darwin-rebuild` needs the `hosts` of this repository to be public, or the Mac
+to hold credentials for it.
+
+### Home Manager
+
+A macOS host sets `home-manager.users.<name>` itself, as the NixOS hosts do,
+and imports `inputs.home-manager.darwinModules.home-manager`. Home Manager
+takes the user and the home directory from the system user, so the host sets
+`users.users.<name>.home` from its `identity.nix`. `hosts/M4-Pro/` includes
+Home Manager this way.
+
+`home-manager.useGlobalPkgs` is left off, so a Home Manager module can set
+`nixpkgs.config` and `nixpkgs.overlays` and build with its own nixpkgs; with
+the option on, Home Manager uses the system's pkgs but those options are
+disabled. A host with no such settings may turn it on instead, which saves an
+evaluation and uses the system's pkgs. `hosts/M4-Pro/home.nix` sets
+`home.enableNixpkgsReleaseCheck = false` because this repository's nixpkgs is
+a different release from the one nix-darwin uses.
 
 ## Using the modules from another flake
 
@@ -143,10 +237,9 @@ sops-nix), so the host needs no `specialArgs`. The host provides the rest:
 - `nixpkgs.hostPlatform` and `system.stateVersion`;
 - `home-manager.users.<name>`.
 
-Build the host with this repository's nixpkgs (`base.inputs.nixpkgs`).
-`nixosModules.default` points the `nixpkgs` registry entry and `NIX_PATH` at
-this repository's nixpkgs input, so a host built from another nixpkgs gets a
-registry entry that differs from its own system.
+Build the host with this repository's nixpkgs (`base.inputs.nixpkgs`). The Nix
+module points `NIX_PATH` at the nixpkgs of the host's own `pkgs`, so a host
+built from another nixpkgs still resolves `<nixpkgs>` to its own system.
 
 ```nix
 {
@@ -174,6 +267,10 @@ registry entry that differs from its own system.
     };
 }
 ```
+
+A macOS host is defined the same way, from `base.darwinModules.default` and
+nix-darwin in the private flake, which is also where it can name the home
+directory for Home Manager.
 
 Renaming an exported module, or making one depend on `specialArgs` or on a new
 module argument, breaks such flakes.
