@@ -8,8 +8,8 @@
 | Home paths | `checks.home-paths` | No literal `/home/<name>` in tracked files; `/Users/<name>` is allowed for the macOS hosts | Absence of organization names or other identifying text |
 | Home path checker test | `checks.home-paths-script` | The checker rejects named `/home` paths, accepts interpolated ones and `/Users` paths, and fails on an unreadable root | — |
 | Secret scan | `checks.gitleaks` | No match for gitleaks' default rules | Absence of secrets those rules do not recognize |
-| Fixture host | `checks.fixture-host` | Every exported NixOS module evaluates and the fixture host's system closure builds | That a real host evaluates or builds; that activation succeeds on a machine |
-| Fixture Darwin host | `checks.fixture-darwin-host` | `darwinModules.default` evaluates as one Darwin system, with placeholder values, on the runner's system | That a registered macOS host evaluates; that the system builds; that activation succeeds |
+| Fixture host | `checks.fixture-host` (Linux only) | Every exported NixOS module evaluates and the fixture host's system closure builds | That a real host evaluates or builds; that activation succeeds on a machine |
+| Fixture Darwin host | `checks.fixture-darwin-host` (macOS only) | `darwinModules.default` evaluates as one Darwin system, with placeholder values | That a registered macOS host evaluates; that the system builds; that activation succeeds |
 | macOS host build | `nix flake check` on the Mac, `darwin-rebuild build --flake .#<host>` | `darwinConfigurations.<host>` evaluates and builds | That activation succeeds |
 | NixOS activation | `sudo nixos-rebuild switch --flake <flake>#<host>` on the machine | The configuration activates | — |
 | macOS activation | `sudo darwin-rebuild switch --flake .#<host>` on the Mac | The configuration activates | — |
@@ -19,11 +19,17 @@ module with placeholder identity values. The fixture Darwin host
 (`tests/darwin-host.nix`) does the same for the macOS modules. A host defined
 in another flake is checked only by that flake.
 
+The checks are defined per platform. `nix flake check` builds the checks of
+every system in the flake, so a check that builds a system of the other
+platform fails it with a platform mismatch: `fixture-host` is defined on
+Linux only and `fixture-darwin-host` on macOS only. The scans and the formatter
+run on both. `nix flake check` on a Mac checks the macOS side; CI on Linux
+checks the NixOS side.
+
 `checks.fixture-darwin-host` evaluates with nix-darwin's own nixpkgs, which is
 not this repository's, so the check does not depend on the release a Darwin
-host builds with. The check only evaluates the Darwin system: a Linux runner
-cannot build it, and a Mac's `nix flake check` covers building
-`darwinConfigurations` itself.
+host builds with. The check only evaluates the Darwin system: a Mac's
+`nix flake check` covers building `darwinConfigurations` itself.
 
 `nix flake check` reads the Git tree, so a new file is invisible to it until
 Git sees the file. In this colocated jj repository, commit the change

@@ -1,5 +1,10 @@
 # Repository checks run by `nix flake check`. Each one guarantees only what its
 # comment says; see docs/operations.md for what none of them cover.
+#
+# A check that builds a system of the other platform cannot run on this
+# platform: `nix flake check` builds the checks of every system in the flake,
+# so each system defines only the checks it can run. The Linux runner runs the
+# NixOS fixture and the scans; a Mac runs the macOS fixture and the scans.
 { inputs, ... }:
 {
   perSystem =
@@ -19,21 +24,8 @@
       };
     in
     {
+      # Checks that run on either platform.
       checks = {
-        # The exported NixOS modules evaluate and build together as one host.
-        # Activation on a machine is not covered.
-        fixture-host = fixtureHost.config.system.build.toplevel;
-
-        # The macOS modules evaluate as one fixture, with placeholder values
-        # like fixture-host. The check only evaluates the Darwin system
-        # rather than building it: `nix flake check` builds on the runner's
-        # system, and a Mac's `nix flake check` and `darwin-rebuild` cover
-        # building and activation.
-        fixture-darwin-host = pkgs.runCommandLocal "check-fixture-darwin-host" { } ''
-          test -n "${fixtureDarwinHost.system.drvPath}"
-          touch $out
-        '';
-
         # No literal /home/<name> in tracked files. /Users/<name> is allowed
         # for the macOS hosts; see the checker.
         home-paths = pkgs.runCommand "check-home-paths" { } ''
@@ -74,6 +66,20 @@
         # No credentials or keys, by gitleaks' default rules.
         gitleaks = pkgs.runCommand "check-gitleaks" { } ''
           ${pkgs.lib.getExe pkgs.gitleaks} dir --no-banner --redact --exit-code 1 ${src}
+          touch $out
+        '';
+      }
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        # The exported NixOS modules evaluate and build together as one host.
+        # Activation on a machine is not covered.
+        fixture-host = fixtureHost.config.system.build.toplevel;
+      }
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        # The macOS modules evaluate as one fixture, with placeholder values
+        # like fixture-host. A Mac's `nix flake check` builds the macOS hosts
+        # themselves, which a Linux runner cannot do.
+        fixture-darwin-host = pkgs.runCommandLocal "check-fixture-darwin-host" { } ''
+          test -n "${fixtureDarwinHost.system.drvPath}"
           touch $out
         '';
       };
