@@ -41,7 +41,7 @@
         # A host sets home-manager.users itself, so it imports this module
         # list like nixosModules.default. The Darwin-specific modules it
         # cannot import arrive through nix-darwin itself.
-        darwinModules.default = ./darwin;
+        darwinModules.default = ./nix-darwin;
 
         # Building blocks for hosts defined in this repository or in other
         # flakes. Each module imports the upstream modules it needs, so a host

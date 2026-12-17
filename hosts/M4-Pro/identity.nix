@@ -6,6 +6,7 @@
 # host names it here. The home-path check allows /Users paths.
 {
   username = "wtnqk";
+  hostName = "M4-Pro";
   homeDirectory = "/Users/wtnqk";
   sshAuthorizedKeys = [ ];
 }

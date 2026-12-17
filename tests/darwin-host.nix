@@ -10,10 +10,11 @@ in
 nixDarwin.lib.evalConfig {
   inherit lib;
   modules = [
-    ../darwin
+    ../nix-darwin
     {
       _module.args.identity = {
         username = "fixture";
+        hostName = "fixture";
         # A placeholder the home-path check does not see: it only rejects
         # /home/<name>, and this is not a real account.
         homeDirectory = "/var/empty";

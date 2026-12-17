@@ -155,8 +155,8 @@ under [macOS hosts](#macos-hosts).
 ## macOS hosts
 
 The macOS hosts use nix-darwin and are separate from the NixOS modules. A host
-imports `darwinModules.default` (`darwin/`) and sets what nix-darwin and Home
-Manager need. `hosts/M4-Pro/` is the only one so far:
+imports `darwinModules.default` (`nix-darwin/`) and sets what nix-darwin and
+Home Manager need. `hosts/M4-Pro/` is the only one so far:
 
 ```nix
 { inputs }:
