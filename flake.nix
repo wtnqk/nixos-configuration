@@ -32,6 +32,9 @@
     # for now; a separate wtnqk/ai-prompts repository can replace this input.
     ai-prompts.url = "path:./home-manager/ai-tools/ai-prompts";
     ai-prompts.flake = false;
+    # Runs the Bash rules of the hooks' rules.toml in the hook test suite.
+    guard-and-guide.url = "github:kawarimidoll/guard-and-guide";
+    guard-and-guide.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

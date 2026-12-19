@@ -10,6 +10,7 @@
 | Secret scan | `checks.gitleaks` | No match for gitleaks' default rules | Absence of secrets those rules do not recognize |
 | Fixture host | `checks.fixture-host` (Linux only) | Every exported NixOS module evaluates and the fixture host's system closure builds | That a real host evaluates or builds; that activation succeeds on a machine |
 | Fixture Darwin host | `checks.fixture-darwin-host` (macOS only) | `darwinModules.default` evaluates as one Darwin system, with placeholder values | That a registered macOS host evaluates; that the system builds; that activation succeeds |
+| AI hooks | `checks.ai-hooks` | The guarded commands of takeokunn's hooks are allowed or blocked as their fixture suites expect (git guard, evaluator guard, `rules.toml` through guard-and-guide) | That the prose hooks (needing qa-tools' prose-lint) or a running dsh behave this way |
 | macOS host build | `nix flake check` on the Mac, `darwin-rebuild build --flake .#<host>` | `darwinConfigurations.<host>` evaluates and builds | That activation succeeds |
 | NixOS activation | `sudo nixos-rebuild switch --flake <flake>#<host>` on the machine | The configuration activates | — |
 | macOS activation | `sudo darwin-rebuild switch --flake .#<host>` on the Mac | The configuration activates | — |
@@ -251,18 +252,23 @@ The instructions the agents read are wtnqk's, in
 `~/.dsh/AGENTS.md`, and `pi/AGENTS.md` is pi's `context`
 (`~/.pi/agent/AGENTS.md`). The `ai-prompts` flake input is
 `path:./home-manager/ai-tools/ai-prompts`; a separate `wtnqk/ai-prompts`
-repository can replace it by changing the URL. `dsh` is wrapped to disable
-telemetry and to unset the token variables in `shared/default.nix` before its
-tool processes start. `shared/default.nix` also lists `trustedGithubOwners`.
+repository can replace it by changing the URL. `shared/default.nix` lists
+`trustedGithubOwners` and the token variables removed from the tools.
+
+The hooks under `ai-prompts/hooks/` are takeokunn's (git guard, evaluator
+guard, `rules.toml`), copied into this repository. `dsh` mounts dsh's built-in
+Claude Code hook bridge through `~/.dsh/cordis.patch.yml`, with
+`dsh/guard-adapter.sh` translating its events; the git guard and evaluator
+guard run on dsh's tool calls. The hook suites are run by `checks.ai-hooks`.
 
 Not included, though takeokunn's configuration has them: Claude Code and
 Codex (this environment uses only dsh and pi); the `ai-prompts` skills,
 commands, and agents distribution (`agent-skills-nix`); `nur-packages` (open
 design, ast-grep-mcp, gbrain), which need data and services the Mac does not
-have; `mcp-servers-nix`; the dsh hook bridge (`dsh-hooks-claude-code`, pinned
-to one dsh version) and the hooks it runs; the pi model list (no Ollama on the
-Mac); and the `cordis.patch.yml` model and compaction settings. dsh's
-`cordis.patch.yml` is generated empty so mcp and hook rows can be added there.
+have; `mcp-servers-nix`; the pi model list (no Ollama on the Mac); and the
+`cordis.patch.yml` model and compaction settings and the subagent routing that
+takeokunn sets. dsh's `cordis.patch.yml` carries the hook row; mcp and model
+rows can be added there later.
 
 `home-manager.extraSpecialArgs` must carry `dsh-shiguredo` and `ai-prompts` to
 the modules: `hosts/M4-Pro/default.nix` passes both. A NixOS host that imports

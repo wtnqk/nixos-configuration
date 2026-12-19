@@ -22,6 +22,9 @@
           inherit (inputs.self.inputs) nixpkgs;
         };
       };
+      aiHooks = pkgs.callPackage ../home-manager/ai-tools/ai-prompts/hooks/tests {
+        guardAndGuide = inputs.guard-and-guide.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      };
     in
     {
       # Checks that run on either platform.
@@ -68,6 +71,11 @@
           ${pkgs.lib.getExe pkgs.gitleaks} dir --no-banner --redact --exit-code 1 ${src}
           touch $out
         '';
+      }
+      // {
+        # The hooks copied from takeokunn's ai-prompts: the git guard, the
+        # evaluator guard and their fixture suites.
+        ai-hooks = aiHooks;
       }
       // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         # The exported NixOS modules evaluate and build together as one host.
