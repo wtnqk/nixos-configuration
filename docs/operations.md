@@ -10,7 +10,7 @@
 | Secret scan | `checks.gitleaks` | No match for gitleaks' default rules | Absence of secrets those rules do not recognize |
 | Fixture host | `checks.fixture-host` (Linux only) | Every exported NixOS module evaluates and the fixture host's system closure builds | That a real host evaluates or builds; that activation succeeds on a machine |
 | Fixture Darwin host | `checks.fixture-darwin-host` (macOS only) | `darwinModules.default` evaluates as one Darwin system, with placeholder values | That a registered macOS host evaluates; that the system builds; that activation succeeds |
-| AI hooks | `checks.ai-hooks` | The guarded commands of takeokunn's hooks are allowed or blocked as their fixture suites expect (git guard, evaluator guard, `rules.toml` through guard-and-guide) | That the prose hooks (needing qa-tools' prose-lint) or a running dsh behave this way |
+| AI hooks | `checks.ai-hooks` (macOS only) | The guarded commands of takeokunn's hooks are allowed or blocked as their fixture suites expect (git guard, evaluator guard, `rules.toml` through guard-and-guide) | That the prose hooks (needing qa-tools' prose-lint), Linux behavior, or a running dsh behave this way |
 | macOS host build | `nix flake check` on the Mac, `darwin-rebuild build --flake .#<host>` | `darwinConfigurations.<host>` evaluates and builds | That activation succeeds |
 | NixOS activation | `sudo nixos-rebuild switch --flake <flake>#<host>` on the machine | The configuration activates | — |
 | macOS activation | `sudo darwin-rebuild switch --flake .#<host>` on the Mac | The configuration activates | — |

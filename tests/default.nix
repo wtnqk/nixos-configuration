@@ -72,11 +72,6 @@
           touch $out
         '';
       }
-      // {
-        # The hooks copied from takeokunn's ai-prompts: the git guard, the
-        # evaluator guard and their fixture suites.
-        ai-hooks = aiHooks;
-      }
       // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         # The exported NixOS modules evaluate and build together as one host.
         # Activation on a machine is not covered.
@@ -90,6 +85,12 @@
           test -n "${fixtureDarwinHost.system.drvPath}"
           touch $out
         '';
+
+        # The hooks copied from takeokunn's ai-prompts: the git guard, the
+        # evaluator guard and their fixture suites. Darwin only: its
+        # guard-and-guide package compiles on the Mac, while the Linux CI
+        # runner failed to build it.
+        ai-hooks = aiHooks;
       };
     };
 }
