@@ -12,7 +12,7 @@ modules from another flake (see
 | `flake.nix` | Pins inputs and exposes modules, configurations, checks, formatter, and dev shell |
 | `nixos/` | NixOS modules: `default.nix` gathers the shared settings, `config/` holds one feature per file |
 | `nix-darwin/` | macOS modules the Darwin hosts share: `config/` holds one feature per file |
-| `home-manager/` | User environment modules: `basic.nix` (every host) and `advanced.nix`, each area with one program per directory |
+| `home-manager/` | User environment modules: `basic.nix` (every host) and `advanced.nix`, each area with one program per directory; `ai-tools/` holds dsh and pi |
 | `hosts/<host>/` | Selects the modules a personal machine uses |
 | `hosts/home-manager.nix` | Home Manager wiring shared by the NixOS hosts |
 | `tests/` | Repository checks, the fixture hosts, and tests of the scripts they use |

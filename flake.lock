@@ -1,5 +1,58 @@
 {
   "nodes": {
+    "ai-prompts": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797660729,
+        "narHash": "sha256-wpb2h4yLSeXBoPDOC9Fy0Y06nqyM2atgPVD8KcjWu/s=",
+        "owner": "takeokunn",
+        "repo": "ai-prompts",
+        "rev": "d470105b1935ddf68592ec82912e54d92b03dcbd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "takeokunn",
+        "ref": "generated",
+        "repo": "ai-prompts",
+        "type": "github"
+      }
+    },
+    "dsh": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797142830,
+        "narHash": "sha256-E8fEZetNaq1lerWU10caXLe3lTF0lfz2zVDRh15LHAI=",
+        "owner": "shiguredo",
+        "repo": "deepseek-harness",
+        "rev": "22ade1cca4a9d64387b355214fa70086b9ddebb9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shiguredo",
+        "ref": "shiguredo",
+        "repo": "deepseek-harness",
+        "type": "github"
+      }
+    },
+    "dsh-shiguredo": {
+      "inputs": {
+        "dsh": "dsh",
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1797640844,
+        "narHash": "sha256-SUJp29+/JK2Xk97XlVRWQ1lyI6oNYFpLwRn7JECdHUg=",
+        "owner": "wtnqk",
+        "repo": "dsh-shiguredo-nixpkgs",
+        "rev": "ca37d791ab8288d180e2ba423c82f521050d13bf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wtnqk",
+        "repo": "dsh-shiguredo-nixpkgs",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -59,7 +112,7 @@
     },
     "nix-darwin": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs_2"
       },
       "locked": {
         "lastModified": 1797252468,
@@ -99,6 +152,22 @@
     },
     "nixpkgs": {
       "locked": {
+        "lastModified": 1796961681,
+        "narHash": "sha256-qKfKNbrQdLlr6oLhAnLBy0DauTxLahtUDAolnDLX+2s=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d80303f81960ce9fb2a936d5346dc2d84b847b6f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
         "lastModified": 1797080969,
         "narHash": "sha256-e75gZ8mhV54TgxqveNHdbWjm2ImycscuYqIEdrrK/u4=",
         "rev": "58e53358af19e473a0a55e705e06bcd553336db3",
@@ -110,7 +179,7 @@
         "url": "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst"
       }
     },
-    "nixpkgs_2": {
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1796840808,
         "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
@@ -128,11 +197,13 @@
     },
     "root": {
       "inputs": {
+        "ai-prompts": "ai-prompts",
+        "dsh-shiguredo": "dsh-shiguredo",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nixos-wsl": "nixos-wsl",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs_3",
         "sops-nix": "sops-nix",
         "treefmt-nix": "treefmt-nix"
       }

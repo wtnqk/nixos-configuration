@@ -11,9 +11,14 @@ inputs.nix-darwin.lib.darwinSystem {
     {
       _module.args = { inherit identity; };
       nixpkgs.hostPlatform = system;
-      home-manager.extraSpecialArgs = { inherit identity; };
+      # `inputs` carries dsh-shiguredo and ai-prompts to the ai-tools modules;
+      # a NixOS host using them needs the same arguments (hosts/home-manager.nix).
+      home-manager.extraSpecialArgs = {
+        inherit identity;
+        inherit (inputs) dsh-shiguredo ai-prompts;
+      };
       home-manager.users.${identity.username}.imports = [
-        ../../home-manager/basic.nix
+        ../../home-manager/advanced.nix
         ./home.nix
       ];
       # The nix-darwin release of the first installation; do not bump.

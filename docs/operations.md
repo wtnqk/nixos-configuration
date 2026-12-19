@@ -232,6 +232,41 @@ evaluation and uses the system's pkgs. `hosts/M4-Pro/home.nix` sets
 `home.enableNixpkgsReleaseCheck = false` because this repository's nixpkgs is
 a different release from the one nix-darwin uses.
 
+## AI tools
+
+`home-manager/ai-tools/` installs two agents, `dsh` and `pi`, and
+`home-manager/advanced.nix` imports it. `hosts/M4-Pro/` uses `advanced.nix`, so
+the M4-Pro user environment includes them.
+
+- `dsh` is the Shiguredo fork of DeepSeek Harness
+  (`github:shiguredo/deepseek-harness`, `shiguredo` branch). It is built by
+  `github:wtnqk/dsh-shiguredo-nixpkgs`, which pins the fork commit, its pnpm
+  store, and the official Node. The upstream npm release that `nixpkgs` and
+  `llm-agents` package is a different program and is not used.
+- `pi` is Home Manager's `programs.pi-coding-agent` (nixpkgs'
+  `pi-coding-agent`).
+
+`home-manager/ai-tools/dsh/default.nix` writes the user-global rules to
+`~/.dsh/AGENTS.md`; the pi module gets takeokunn's generated
+`ai-prompts/pi/AGENTS.md` as its `context` (`~/.pi/agent/AGENTS.md`). The rules
+for dsh are in `home-manager/ai-tools/shared/default.nix`: the general hard
+rules of takeokunn's `ai-prompts`, without his personal GitHub owners or the
+jj-only workflow. Change the rules there, or point `flake.nix`'s `ai-prompts`
+input at another source.
+
+Not included, though takeokunn's configuration has them: Claude Code and
+Codex (this environment uses only dsh and pi); the `ai-prompts` skills,
+commands, and agents distribution (`agent-skills-nix`); `nur-packages` (open
+design, ast-grep-mcp, gbrain), which need data and services the Mac does not
+have; `mcp-servers-nix`; the dsh hook bridge (`dsh-hooks-claude-code`, pinned
+to one dsh version) and the hooks it runs; and the per-account
+`cordis.patch.yml` model and compaction settings.
+
+`home-manager.extraSpecialArgs` must carry `dsh-shiguredo` and `ai-prompts` to
+the modules: `hosts/M4-Pro/default.nix` passes both. A NixOS host that imports
+`nixosModules.home-manager` and uses these modules needs the same arguments in
+`hosts/home-manager.nix`.
+
 ## Using the modules from another flake
 
 A machine whose configuration must not be published is defined in another

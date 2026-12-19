@@ -8,5 +8,6 @@
     ./editor/advanced.nix
     ./development/advanced.nix
     ./security/advanced.nix
+    ./ai-tools
   ];
 }

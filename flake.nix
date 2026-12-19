@@ -22,6 +22,15 @@
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
+    # The Shiguredo fork of DeepSeek Harness, packaged for Nix. Its nixpkgs is
+    # deliberately not made to follow this flake's: the package pins nixpkgs
+    # 26.05, the official Node and a pnpm store for one fork commit, and a
+    # different nixpkgs would break the build. `llm-agents` packages the
+    # upstream dsh, not this fork.
+    dsh-shiguredo.url = "github:wtnqk/dsh-shiguredo-nixpkgs";
+    # Source of the AGENTS.md files and hooks the agents read.
+    ai-prompts.url = "github:takeokunn/ai-prompts/generated";
+    ai-prompts.flake = false;
   };
 
   outputs =
