@@ -15,8 +15,16 @@ inputs.nix-darwin.lib.darwinSystem {
       # a NixOS host using them needs the same arguments (hosts/home-manager.nix).
       home-manager.extraSpecialArgs = {
         inherit identity;
-        inherit (inputs) dsh-shiguredo ai-prompts;
+        inherit (inputs)
+          dsh-shiguredo
+          ai-prompts
+          mcp-servers-nix
+          nur-packages
+          ;
       };
+      home-manager.sharedModules = [
+        inputs.agent-skills.homeManagerModules.default
+      ];
       home-manager.users.${identity.username}.imports = [
         ../../home-manager/advanced.nix
         ./home.nix

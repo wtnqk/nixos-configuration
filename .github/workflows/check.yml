@@ -27,9 +27,4 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-      - run: nix flake check --print-build-logs --keep-going 2>&1 | tee /tmp/check.log
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: check-log
-          path: /tmp/check.log
+      - run: nix flake check --print-build-logs --keep-going

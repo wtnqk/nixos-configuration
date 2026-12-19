@@ -10,7 +10,7 @@
 | Secret scan | `checks.gitleaks` | No match for gitleaks' default rules | Absence of secrets those rules do not recognize |
 | Fixture host | `checks.fixture-host` (Linux only) | Every exported NixOS module evaluates and the fixture host's system closure builds | That a real host evaluates or builds; that activation succeeds on a machine |
 | Fixture Darwin host | `checks.fixture-darwin-host` (macOS only) | `darwinModules.default` evaluates as one Darwin system, with placeholder values | That a registered macOS host evaluates; that the system builds; that activation succeeds |
-| AI hooks | `checks.ai-hooks` (macOS only) | The guarded commands of takeokunn's hooks are allowed or blocked as their fixture suites expect (git guard, evaluator guard, `rules.toml` through guard-and-guide) | That the prose hooks (needing qa-tools' prose-lint), Linux behavior, or a running dsh behave this way |
+| AI hooks | `checks.ai-hooks` | The guarded commands and prose hooks of takeokunn's hooks are allowed or blocked as their fixture suites expect (git guard, evaluator guard, `rules.toml` through guard-and-guide, prose hooks through qa-tools' prose-lint) | That a running dsh behaves this way |
 | macOS host build | `nix flake check` on the Mac, `darwin-rebuild build --flake .#<host>` | `darwinConfigurations.<host>` evaluates and builds | That activation succeeds |
 | NixOS activation | `sudo nixos-rebuild switch --flake <flake>#<host>` on the machine | The configuration activates | — |
 | macOS activation | `sudo darwin-rebuild switch --flake .#<host>` on the Mac | The configuration activates | — |
@@ -235,9 +235,9 @@ a different release from the one nix-darwin uses.
 
 ## AI tools
 
-`home-manager/ai-tools/` installs two agents, `dsh` and `pi`, and
-`home-manager/advanced.nix` imports it. `hosts/M4-Pro/` uses `advanced.nix`, so
-the M4-Pro user environment includes them.
+`home-manager/ai-tools/` installs two agents, `dsh` and `pi`, with their
+supporting tools, and `home-manager/advanced.nix` imports it. `hosts/M4-Pro/`
+uses `advanced.nix`, so the M4-Pro user environment includes them.
 
 - `dsh` is the Shiguredo fork of DeepSeek Harness
   (`github:shiguredo/deepseek-harness`, `shiguredo` branch). It is built by
@@ -245,35 +245,41 @@ the M4-Pro user environment includes them.
   store, and the official Node. The upstream npm release that `nixpkgs` and
   `llm-agents` package is a different program and is not used.
 - `pi` is Home Manager's `programs.pi-coding-agent` (nixpkgs'
-  `pi-coding-agent`).
+  `pi-coding-agent`), configured with Ollama Cloud's
+  `deepseek-v4.1-flash:1214` as its default model.
 
-The instructions the agents read are wtnqk's, in
-`home-manager/ai-tools/ai-prompts/`: `dsh/AGENTS.md` is copied to
-`~/.dsh/AGENTS.md`, and `pi/AGENTS.md` is pi's `context`
-(`~/.pi/agent/AGENTS.md`). The `ai-prompts` flake input is
-`path:./home-manager/ai-tools/ai-prompts`; a separate `wtnqk/ai-prompts`
-repository can replace it by changing the URL. `shared/default.nix` lists
-`trustedGithubOwners` and the token variables removed from the tools.
+The instructions and skills the agents read come from takeokunn's generated
+`ai-prompts` branch (`github:takeokunn/ai-prompts/generated`): `dsh/AGENTS.md`
+is copied to `~/.dsh/AGENTS.md`, `pi/AGENTS.md` is pi's `context`
+(`~/.pi/agent/AGENTS.md`), and the `dsh/skills` skills are installed by
+`agent-skills-nix` into `~/.dsh/skills` and (pi's built-in target)
+`~/.pi/agent/skills`. The hooks under `ai-prompts/hooks/` are copied into this
+repository (git guard, evaluator guard, `rules.toml`, prose hooks).
+`shared/default.nix` lists `trustedGithubOwners` and the token variables
+removed from the tools.
 
-The hooks under `ai-prompts/hooks/` are takeokunn's (git guard, evaluator
-guard, `rules.toml`), copied into this repository. `dsh` mounts dsh's built-in
-Claude Code hook bridge through `~/.dsh/cordis.patch.yml`, with
-`dsh/guard-adapter.sh` translating its events; the git guard and evaluator
-guard run on dsh's tool calls. The hook suites are run by `checks.ai-hooks`.
+`dsh` mounts dsh's built-in Claude Code hook bridge through
+`~/.dsh/cordis.patch.yml`, with `dsh/guard-adapter.sh` translating its events;
+the git guard and evaluator guard run on dsh's tool calls. The same patch
+adds the MCP servers (`context7` from `mcp-servers-nix`, `ast-grep` and
+`open-design` from takeokunn's `nur-packages`) and sets the default model to
+Ollama Cloud's `deepseek-v4.1-flash:1214` (the provider's key is read from
+`OLLAMA_CLOUD_API_KEY`). pi's model is set the same way in
+`~/.pi/agent/models.json`, with the key read from `OLLAMA_CLOUD_API_KEY`.
 
-Not included, though takeokunn's configuration has them: Claude Code and
-Codex (this environment uses only dsh and pi); the `ai-prompts` skills,
-commands, and agents distribution (`agent-skills-nix`); `nur-packages` (open
-design, ast-grep-mcp, gbrain), which need data and services the Mac does not
-have; `mcp-servers-nix`; the pi model list (no Ollama on the Mac); and the
-`cordis.patch.yml` model and compaction settings and the subagent routing that
-takeokunn sets. dsh's `cordis.patch.yml` carries the hook row; mcp and model
-rows can be added there later.
+The supporting tools are `cpuslot` (CPU-slot limiting for parallel agent
+runs) and `qa-tools` (`qa-findings`, `prose-lint`, `qa-mermaid-check`,
+`pr-shot-box`), both from takeokunn. The hook suites are run by
+`checks.ai-hooks`, on both platforms.
 
-`home-manager.extraSpecialArgs` must carry `dsh-shiguredo` and `ai-prompts` to
-the modules: `hosts/M4-Pro/default.nix` passes both. A NixOS host that imports
-`nixosModules.home-manager` and uses these modules needs the same arguments in
-`hosts/home-manager.nix`.
+Not included: Claude Code and Codex (this environment uses only dsh and pi);
+takeokunn's per-account `cordis.patch.yml` compaction and subagent routing
+settings; and gbrain (needs a brain data directory and Ollama models the Mac
+does not have). `dsh-shiguredo`, `ai-prompts`, `mcp-servers-nix`,
+`agent-skills` and `nur-packages` are flake inputs that `hosts/M4-Pro/`
+passes to the modules through `home-manager.extraSpecialArgs`. A NixOS host
+that imports `nixosModules.home-manager` and uses these modules needs the same
+arguments in `hosts/home-manager.nix`.
 
 ## Using the modules from another flake
 
