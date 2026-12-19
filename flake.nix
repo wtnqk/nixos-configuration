@@ -28,8 +28,9 @@
     # different nixpkgs would break the build. `llm-agents` packages the
     # upstream dsh, not this fork.
     dsh-shiguredo.url = "github:wtnqk/dsh-shiguredo-nixpkgs";
-    # Source of the AGENTS.md files and hooks the agents read.
-    ai-prompts.url = "github:takeokunn/ai-prompts/generated";
+    # Source of the AGENTS.md files the agents read. Kept in this repository
+    # for now; a separate wtnqk/ai-prompts repository can replace this input.
+    ai-prompts.url = "path:./home-manager/ai-tools/ai-prompts";
     ai-prompts.flake = false;
   };
 

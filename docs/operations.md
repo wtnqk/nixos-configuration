@@ -246,21 +246,23 @@ the M4-Pro user environment includes them.
 - `pi` is Home Manager's `programs.pi-coding-agent` (nixpkgs'
   `pi-coding-agent`).
 
-`home-manager/ai-tools/dsh/default.nix` writes the user-global rules to
-`~/.dsh/AGENTS.md`; the pi module gets takeokunn's generated
-`ai-prompts/pi/AGENTS.md` as its `context` (`~/.pi/agent/AGENTS.md`). The rules
-for dsh are in `home-manager/ai-tools/shared/default.nix`: the general hard
-rules of takeokunn's `ai-prompts`, without his personal GitHub owners or the
-jj-only workflow. Change the rules there, or point `flake.nix`'s `ai-prompts`
-input at another source.
+The instructions the agents read are wtnqk's, in
+`home-manager/ai-tools/ai-prompts/`: `dsh/AGENTS.md` is copied to
+`~/.dsh/AGENTS.md`, and `pi/AGENTS.md` is pi's `context`
+(`~/.pi/agent/AGENTS.md`). The `ai-prompts` flake input is
+`path:./home-manager/ai-tools/ai-prompts`; a separate `wtnqk/ai-prompts`
+repository can replace it by changing the URL. `dsh` is wrapped to disable
+telemetry and to unset the token variables in `shared/default.nix` before its
+tool processes start. `shared/default.nix` also lists `trustedGithubOwners`.
 
 Not included, though takeokunn's configuration has them: Claude Code and
 Codex (this environment uses only dsh and pi); the `ai-prompts` skills,
 commands, and agents distribution (`agent-skills-nix`); `nur-packages` (open
 design, ast-grep-mcp, gbrain), which need data and services the Mac does not
 have; `mcp-servers-nix`; the dsh hook bridge (`dsh-hooks-claude-code`, pinned
-to one dsh version) and the hooks it runs; and the per-account
-`cordis.patch.yml` model and compaction settings.
+to one dsh version) and the hooks it runs; the pi model list (no Ollama on the
+Mac); and the `cordis.patch.yml` model and compaction settings. dsh's
+`cordis.patch.yml` is generated empty so mcp and hook rows can be added there.
 
 `home-manager.extraSpecialArgs` must carry `dsh-shiguredo` and `ai-prompts` to
 the modules: `hosts/M4-Pro/default.nix` passes both. A NixOS host that imports
