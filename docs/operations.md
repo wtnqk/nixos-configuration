@@ -257,16 +257,18 @@ uses `advanced.nix`, so the M4-Pro user environment includes them.
   `pi-coding-agent`), configured with Ollama Cloud's
   `deepseek-v4.1-flash:1214` as its default model.
 
-The instructions and skills the agents read are in
-`home-manager/ai-tools/ai-prompts/`, the `ai-prompts` path input:
-`dsh/AGENTS.md` is copied to `~/.dsh/AGENTS.md`, `pi/AGENTS.md` is pi's
-`context` (`~/.pi/agent/AGENTS.md`), and the `dsh/skills` skills are installed
-by `agent-skills-nix` into `~/.dsh/skills` and (pi's built-in target)
-`~/.pi/agent/skills`. The AGENTS.md files are wtnqk's rules; the skills
-(`dsh/skills`, `pi/skills`) and the hooks under `ai-prompts/hooks/` are
-copied from takeokunn's generated `ai-prompts` branch, where CI builds them
-from `src/` with prompt-generator. `shared/default.nix` lists
-`trustedGithubOwners` and the token variables removed from the tools.
+The instructions and skills the agents read come from takeokunn's generated
+`ai-prompts` branch (`github:takeokunn/ai-prompts/generated`, built by that
+repository's CI from `src/` with prompt-generator): `dsh/AGENTS.md` is copied
+to `~/.dsh/AGENTS.md`, `pi/AGENTS.md` is pi's `context`
+(`~/.pi/agent/AGENTS.md`), and the `dsh/skills` skills are installed by
+`agent-skills-nix` into `~/.dsh/skills` and (pi's built-in target)
+`~/.pi/agent/skills`. The hooks under `home-manager/ai-tools/ai-prompts/hooks/`
+are copied into this repository (git guard, evaluator guard, `rules.toml`,
+prose hooks); the long-run templates and statusline stay there too.
+`shared/default.nix` lists `trustedGithubOwners` and the token variables
+removed from the tools. A separate `wtnqk/ai-prompts` repository can replace
+the input by changing its URL.
 
 `dsh` mounts dsh's built-in Claude Code hook bridge through
 `~/.dsh/cordis.patch.yml`, with `dsh/guard-adapter.sh` translating its events;

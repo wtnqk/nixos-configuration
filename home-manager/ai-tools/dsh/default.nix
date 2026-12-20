@@ -10,6 +10,7 @@
 # The patch mounts the Claude Code hook bridge that ships inside dsh, so the guards need no
 # `dsh plugin` install. See guardHooks below.
 {
+  ai-prompts,
   dsh-shiguredo,
   mcp-servers-nix,
   nur-packages,
@@ -150,6 +151,6 @@ in
   home.packages = [ dshWrapped ];
 
   # dsh reads the user-global instructions from $DSH_HOME/AGENTS.md.
-  home.file.".dsh/AGENTS.md".source = ../ai-prompts/dsh/AGENTS.md;
+  home.file.".dsh/AGENTS.md".source = "${ai-prompts}/dsh/AGENTS.md";
   home.file.".dsh/cordis.patch.yml".source = patch;
 }
