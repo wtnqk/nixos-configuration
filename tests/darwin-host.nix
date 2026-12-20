@@ -24,6 +24,9 @@ nixDarwin.lib.evalConfig {
       # `darwinSystem` sets both of these from its flake input.
       nixpkgs.source = nixDarwin.inputs.nixpkgs;
       nixpkgs.hostPlatform = lib.systems.elaborate "aarch64-darwin";
+      # The modules include an unfree GUI app (google-chrome); a host allows
+      # unfree, and so does this fixture.
+      nixpkgs.config.allowUnfree = true;
       # The release nix-darwin 26.11 was made for; see flake.nix.
       system.stateVersion = 7;
     }
