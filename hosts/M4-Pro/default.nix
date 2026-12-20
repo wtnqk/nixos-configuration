@@ -25,6 +25,9 @@ inputs.nix-darwin.lib.darwinSystem {
       home-manager.sharedModules = [
         inputs.agent-skills.homeManagerModules.default
       ];
+      # Existing files that Home Manager takes over (the fish config moved
+      # into the fish module) are moved aside instead of failing activation.
+      home-manager.backupFileExtension = "hm-bak";
       home-manager.users.${identity.username}.imports = [
         ../../home-manager/advanced.nix
         ./home.nix
