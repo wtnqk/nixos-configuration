@@ -11,6 +11,8 @@ inputs.nix-darwin.lib.darwinSystem {
     {
       _module.args = { inherit identity; };
       nixpkgs.hostPlatform = system;
+      # google-chrome (nix-darwin/config/applications.nix) is unfree.
+      nixpkgs.config.allowUnfree = true;
       # `inputs` carries dsh-shiguredo and ai-prompts to the ai-tools modules;
       # a NixOS host using them needs the same arguments (hosts/home-manager.nix).
       home-manager.extraSpecialArgs = {
