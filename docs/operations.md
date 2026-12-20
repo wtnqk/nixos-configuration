@@ -198,6 +198,15 @@ Home Manager takes its `home.homeDirectory` from that option, and activation
 checks that `$HOME` is the same directory. The home-path check rejects only
 literal `/home/<name>` paths, so a macOS host may write it.
 
+The user's login shell is Nix fish (`nixos/config/macos-user.nix` sets
+`users.users.<name>.shell = pkgs.fish`, `programs.fish.enable = true`, and
+`environment.shells = [ pkgs.fish ]` so `/etc/shells` accepts it). Home
+Manager installs fish, starship, zoxide and the shell tools
+(`home-manager/shell/`). `nix-darwin/config/homebrew.nix` keeps Homebrew for
+GUI apps only; its `cleanup = "uninstall"` removes brews that the file does
+not list, so a tool that Homebrew used to provide needs a Nix package and a
+place in the user environment instead.
+
 1. Install Nix on the Mac with the standard multi-user installer. nix-darwin
    does not support a single-user installation or Determinate Nix without
    `nix.enable = false`.

@@ -8,8 +8,10 @@
     ./eza
     ./fd
     ./fzf
+    ./fish
     ./jq
     ./ripgrep
+    ./starship
     ./zoxide
   ];
 
