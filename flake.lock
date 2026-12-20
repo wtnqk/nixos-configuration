@@ -23,19 +23,14 @@
     "ai-prompts": {
       "flake": false,
       "locked": {
-        "lastModified": 1797692017,
-        "narHash": "sha256-jvCrHEfkagrtSFmqFr+waWDmE+9W74RwHJCFkDBQb3M=",
-        "owner": "takeokunn",
-        "repo": "ai-prompts",
-        "rev": "d80445587d26dad2a308c8c9906fb792eed09c7c",
-        "type": "github"
+        "path": "./home-manager/ai-tools/ai-prompts",
+        "type": "path"
       },
       "original": {
-        "owner": "takeokunn",
-        "ref": "generated",
-        "repo": "ai-prompts",
-        "type": "github"
-      }
+        "path": "./home-manager/ai-tools/ai-prompts",
+        "type": "path"
+      },
+      "parent": []
     },
     "aitools": {
       "inputs": {

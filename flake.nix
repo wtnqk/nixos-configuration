@@ -28,8 +28,10 @@
     # different nixpkgs would break the build. `llm-agents` packages the
     # upstream dsh, not this fork.
     dsh-shiguredo.url = "github:wtnqk/dsh-shiguredo-nixpkgs";
-    # Source of the generated AGENTS.md and skills the agents read.
-    ai-prompts.url = "github:takeokunn/ai-prompts/generated";
+    # Source of the AGENTS.md and skills the agents read: the wtnqk rules
+    # with takeokunn's generated dsh/pi skills copied in. A separate
+    # wtnqk/ai-prompts repository can replace this path input.
+    ai-prompts.url = "path:./home-manager/ai-tools/ai-prompts";
     ai-prompts.flake = false;
     # Runs the Bash rules of the hooks' rules.toml in the hook test suite.
     guard-and-guide.url = "github:kawarimidoll/guard-and-guide";
@@ -37,7 +39,7 @@
     # MCP server definitions for the agents (context7, playwright, ...).
     mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
     mcp-servers-nix.inputs.nixpkgs.follows = "nixpkgs";
-    # Installs skills for the agents from takeokunn's ai-prompts.
+    # Installs skills for the agents from the ai-prompts input.
     agent-skills.url = "github:Kyure-A/agent-skills-nix";
     agent-skills.inputs.nixpkgs.follows = "nixpkgs";
     # Packages takeokunn publishes for the agents (ast-grep-mcp, ...).
