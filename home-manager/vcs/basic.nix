@@ -12,5 +12,6 @@
   home.packages = with pkgs; [
     gh
     ghq
+    jujutsu
   ];
 }
