@@ -23,15 +23,12 @@ _: {
       end
     end
 
-    # OrbStack integration and opam, when installed.
+    # OrbStack integration, when installed.
     if test -r ~/.orbstack/shell/init2.fish
       source ~/.orbstack/shell/init2.fish
     end
     if test -d $HOME/.antigravity/antigravity/bin
       fish_add_path --global --path $HOME/.antigravity/antigravity/bin
-    end
-    if test -r $HOME/.opam/opam-init/init.fish
-      source $HOME/.opam/opam-init/init.fish 2>/dev/null
     end
   '';
 }
